@@ -1,0 +1,319 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Viabilidade de Obras · Engelmig Energia</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="css/styles.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body>
+    <nav class="navbar">
+        <div class="nav-container">
+            <a href="/" class="nav-brand">
+                <img src="https://www.engelmig.com.br/wp-content/uploads/2024/06/logo-1.png" alt="Engelmig" class="nav-logo-img">
+                <div>
+                    <h1>Engelmig · Viabilidade de Obras</h1>
+                    <span class="nav-tagline">Conectando Pessoas com Segurança</span>
+                </div>
+            </a>
+            <ul class="nav-menu">
+                <li><a href="#cadastro" class="nav-link active" data-section="cadastro">Cadastro</a></li>
+                <li><a href="#relatorios" class="nav-link" data-section="relatorios">Relatórios</a></li>
+            </ul>
+        </div>
+    </nav>
+
+    <main class="main-content">
+        <section id="cadastro" class="section active">
+            <h2>Cadastro de Viabilidade</h2>
+            <form id="viabilidade-form" class="form-grid">
+                <!-- 1º: Nome do viabilizador -->
+                <div id="step-nome-viabilizador" class="form-group form-step">
+                    <label for="nome-viabilizador">Nome do Viabilizador</label>
+                    <select id="nome-viabilizador" name="nome-viabilizador" required>
+                        <option value="" disabled selected>Selecione um viabilizador...</option>
+                        <option value="Afonso Henrique">Afonso Henrique</option>
+                        <option value="João Humberto">João Humberto</option>
+                        <option value="Emersom Samuel">Emersom Samuel</option>
+                    </select>
+                    <div id="viabilizador-error" class="error-message" style="display: none;">Selecione um viabilizador válido da lista.</div>
+                </div>
+
+                <!-- 2º: Data da viabilidade -->
+                <div id="step-data-viabilidade" class="form-group form-step" style="display:none;">
+                    <label for="data-viabilidade">Data de realização da viabilidade</label>
+                    <input type="date" id="data-viabilidade" name="data-realizacao" required>
+                </div>
+
+                <!-- 3º: Número da obra -->
+                <div id="step-numero-obra" class="form-group form-step" style="display:none;">
+                    <label for="numero-obra">Número da obra</label>
+                    <input type="text" id="numero-obra" name="numero-obra" placeholder="Digite o número da obra" required>
+                </div>
+
+                <!-- 4º: Localidade -->
+                <div id="step-localidade" class="form-group form-step" style="display:none;">
+                    <label for="localidade">Localidade</label>
+                    <input type="text" id="localidade" name="localidade" placeholder="Cidade da obra" required>
+                </div>
+
+                <!-- 5º: Tipo de obra -->
+                <div id="step-tipo-obra" class="form-group form-step" style="display:none;">
+                    <label for="tipo-obra">Tipo de obra</label>
+                    <select id="tipo-obra" name="tipo-obra" required>
+                        <option value="" disabled selected>Selecione...</option>
+                        <option value="urbano">Urbano</option>
+                        <option value="rural">Rural</option>
+                    </select>
+                </div>
+
+                <!-- 6º: Dados do projeto conferem com a rede in loco -->
+                <div id="step-dados-projeto-rede" class="form-group form-step" style="display:none;">
+                    <label for="dados-projeto-rede">Dados do projeto conferem com a rede in loco?</label>
+                    <select id="dados-projeto-rede" name="dados-projeto-rede" required>
+                        <option value="" disabled selected>Selecione...</option>
+                        <option value="sim">Sim</option>
+                        <option value="nao">Não</option>
+                    </select>
+                </div>
+
+                <!-- Se dados do projeto = Não: necessidades de alteração (texto) -->
+                <div id="step-necessidade-alteracao" class="form-group form-step" style="display:none;">
+                    <label for="necessidade-alteracao">Quais as necessidades de alteração?</label>
+                    <textarea id="necessidade-alteracao" name="necessidade-alteracao" rows="3" placeholder="Descreva as necessidades de alteração"></textarea>
+                </div>
+
+                <!-- 7º: Local da obra possui acesso -->
+                <div id="step-acesso-local" class="form-group form-step" style="display:none;">
+                    <label for="acesso-local">Local da obra possui acesso?</label>
+                    <select id="acesso-local" name="acesso-local" required>
+                        <option value="" disabled selected>Selecione...</option>
+                        <option value="sim">Sim</option>
+                        <option value="nao">Não</option>
+                    </select>
+                </div>
+
+                <!-- Se acesso = Sim: upload de imagem -->
+                <div id="step-upload-acesso" class="form-group form-step upload-group" style="display:none;">
+                    <label for="upload-imagens-acesso">Envie imagens do acesso à obra (máx. 5)</label>
+                    <input type="file" id="upload-imagens-acesso" name="upload-imagens-acesso" multiple accept="image/*">
+                    <div id="preview-container-acesso" class="file-list-preview"></div>
+                </div>
+
+                <!-- Se acesso = Não: Qual a necessidade de acesso -->
+                <div id="step-necessidade-acesso" class="form-group form-step" style="display:none;">
+                    <label for="necessidade-acesso">Qual a necessidade de acesso?</label>
+                    <select id="necessidade-acesso" name="necessidade-acesso">
+                        <option value="" disabled selected>Selecione...</option>
+                        <option value="abrir acesso">Abrir acesso</option>
+                        <option value="apoio de trator">Apoio de trator</option>
+                        <option value="somente camionete">Somente camionete</option>
+                    </select>
+                </div>
+
+                <!-- Tipo de Equipes Sugeridas (antes de Desligamento) - múltipla escolha -->
+                <div id="step-tipo-equipes-sugeridas" class="form-group form-step" style="display:none;">
+                    <label class="label-with-icon">Tipo de Equipes Sugeridas <span class="field-hint">(clique para escolher uma ou mais)</span></label>
+                    <div class="checkbox-group tipo-equipes" role="group" aria-label="Tipo de Equipes Sugeridas">
+                        <label class="checkbox-option">
+                            <input type="checkbox" name="tipo-equipes-sugeridas" value="Linha Morta" class="tipo-equipes-check">
+                            <span class="checkbox-icon" aria-hidden="true">☑</span>
+                            <span>Linha Morta</span>
+                        </label>
+                        <label class="checkbox-option">
+                            <input type="checkbox" name="tipo-equipes-sugeridas" value="Linha Viva" class="tipo-equipes-check">
+                            <span class="checkbox-icon" aria-hidden="true">☑</span>
+                            <span>Linha Viva</span>
+                        </label>
+                        <label class="checkbox-option">
+                            <input type="checkbox" name="tipo-equipes-sugeridas" value="Camionete" class="tipo-equipes-check">
+                            <span class="checkbox-icon" aria-hidden="true">☑</span>
+                            <span>Camionete</span>
+                        </label>
+                    </div>
+                </div>
+
+                <!-- Haverá necessidade de Desligamento? -->
+                <div id="step-desligamento" class="form-group" style="display:none;">
+                    <label for="desligamento-necessario">Haverá necessidade de Desligamento?</label>
+                    <select id="desligamento-necessario" name="desligamento-necessario">
+                        <option value="" disabled selected>Selecione...</option>
+                        <option value="sim">Sim</option>
+                        <option value="nao">Não</option>
+                    </select>
+                </div>
+
+                <!-- STEP 4A: If Desligamento = Sim -->
+                <div id="step-trecho-desligamento" class="form-group" style="display:none;">
+                    <label for="trecho-desligamento">Qual o trecho a ser desligado?</label>
+                    <input type="text" id="trecho-desligamento" name="trecho-desligamento" placeholder="Digite o trecho">
+                </div>
+
+                <div id="step-equipamento-referencia" class="form-group" style="display:none;">
+                    <label for="equipamento-referencia">Qual o equipamento referência?</label>
+                    <input type="text" id="equipamento-referencia" name="equipamento-referencia" placeholder="Texto ou número">
+                </div>
+
+                <!-- STEP 4B: If Desligamento = Não -->
+                <div id="step-linha-viva" class="form-group" style="display:none;">
+                    <label for="atividade-linha-viva">Atividade será realizada em Linha Viva?</label>
+                    <select id="atividade-linha-viva" name="atividade-linha-viva">
+                        <option value="" disabled selected>Selecione...</option>
+                        <option value="sim">Sim</option>
+                        <option value="nao">Não</option>
+                    </select>
+                </div>
+
+                <div id="step-referencia-linha-viva" class="form-group" style="display:none;">
+                    <label for="referencia-linha-viva">Referência:</label>
+                    <input type="text" id="referencia-linha-viva" name="referencia-linha-viva" placeholder="Texto ou número">
+                </div>
+
+                <!-- STEP 5: Quantidade de Equipes LM -->
+                <div id="step-quantidade-lm" class="form-group" style="display:none;">
+                    <label for="quantidade-lm">Quantidade de Equipes LM</label>
+                    <input type="number" id="quantidade-lm" name="quantidade-lm" min="0" value="0">
+                </div>
+
+                <!-- STEP 6: Quantidade de Equipes LV -->
+                <div id="step-quantidade-lv" class="form-group" style="display:none;">
+                    <label for="quantidade-lv">Quantidade de Equipes LV</label>
+                    <input type="number" id="quantidade-lv" name="quantidade-lv" min="0" value="0">
+                </div>
+
+                <!-- Final fields: Localização, Coordenadas -->
+                <div id="step-localizacao" class="form-group" style="display:none;">
+                    <label for="localizacao">Localização</label>
+                    <input type="text" id="localizacao" name="localizacao" placeholder="Rua, bairro, cidade">
+                </div>
+                <div id="step-longitude" class="form-group coordinates" style="display:none;">
+                    <label for="longitude">Longitude</label>
+                    <input type="number" id="longitude" name="longitude" step="any">
+                </div>
+                <div id="step-latitude" class="form-group coordinates" style="display:none;">
+                    <label for="latitude">Latitude</label>
+                    <input type="number" id="latitude" name="latitude" step="any">
+                </div>
+
+                <!-- Upload de imagens (após Latitude) -->
+                <div id="step-upload-geral" class="form-group form-step upload-group" style="display:none;">
+                    <label for="upload-imagens-geral">Envie imagens (máx. 5)</label>
+                    <input type="file" id="upload-imagens-geral" name="upload-imagens-geral" multiple accept="image/*">
+                    <div id="preview-container-geral" class="file-list-preview"></div>
+                </div>
+
+                <!-- Submit Button -->
+                <div id="step-submit" class="form-actions" style="display:none;">
+                    <button type="submit" class="btn-primary">Enviar</button>
+                </div>
+            </form>
+        </section>
+
+        <section id="relatorios" class="section">
+            <h2>Relatórios e Análises</h2>
+
+            <!-- Dashboard com Indicadores -->
+            <div class="dashboard">
+                <div class="kpi-card">
+                    <h3>Total de Viabilidades</h3>
+                    <div class="kpi-value" id="kpi-total">0</div>
+                </div>
+                <div class="kpi-card">
+                    <h3>Viabilidades Aprovadas</h3>
+                    <div class="kpi-value" id="kpi-aprovadas">0</div>
+                </div>
+                <div class="kpi-card">
+                    <h3>Viabilidades Recusadas</h3>
+                    <div class="kpi-value" id="kpi-recusadas">0</div>
+                </div>
+                <div class="kpi-card">
+                    <h3>Taxa de Aprovação</h3>
+                    <div class="kpi-value" id="kpi-taxa">0%</div>
+                </div>
+            </div>
+
+            <!-- Filtros -->
+            <div class="filters">
+                <div class="form-group">
+                    <label for="filter-start">Data início</label>
+                    <input type="date" id="filter-start" name="filter-start">
+                </div>
+                <div class="form-group">
+                    <label for="filter-end">Data fim</label>
+                    <input type="date" id="filter-end" name="filter-end">
+                </div>
+                <div class="form-group">
+                    <label for="filter-nome">Nome do Viabilizador</label>
+                    <input type="text" id="filter-nome" name="filter-nome">
+                </div>
+                <div class="form-group">
+                    <label for="filter-localizacao">Localização</label>
+                    <input type="text" id="filter-localizacao" name="filter-localizacao">
+                </div>
+                <div class="form-group">
+                    <label for="filter-acesso">Acesso ao Local</label>
+                    <select id="filter-acesso" name="filter-acesso">
+                        <option value="">Todos</option>
+                        <option value="sim">Sim</option>
+                        <option value="nao">Não</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="filter-recusa">Obra Recusada</label>
+                    <select id="filter-recusa" name="filter-recusa">
+                        <option value="">Todos</option>
+                        <option value="sim">Sim</option>
+                        <option value="nao">Não</option>
+                    </select>
+                </div>
+                <div class="form-actions">
+                    <button id="btn-apply-filters" class="btn-primary">Aplicar Filtros</button>
+                    <button id="btn-export-xls" class="btn-secondary">Exportar XLS</button>
+                </div>
+            </div>
+            <div class="charts">
+                <div class="chart-container">
+                    <h3>Viabilidades por Dia</h3>
+                    <canvas id="chart-daily"></canvas>
+                </div>
+                <div class="chart-container">
+                    <h3>Viabilidades por Viabilizador</h3>
+                    <canvas id="chart-viabilizador"></canvas>
+                </div>
+                <div class="chart-container">
+                    <h3>Viabilidades por Localidade</h3>
+                    <canvas id="chart-localidade"></canvas>
+                </div>
+            </div>
+            <div class="data-table">
+                <h3>Dados Filtrados</h3>
+                <table id="data-table">
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>Viabilizador</th>
+                            <th>Número Obra</th>
+                            <th>Data</th>
+                            <th>Acesso</th>
+                            <th>Tipo equipes</th>
+                            <th>Qtde LM</th>
+                            <th>Qtde LV</th>
+                            <th>Recusada</th>
+                            <th>Localização</th>
+                            <th>Links imagens</th>
+                        </tr>
+                    </thead>
+                    <tbody></tbody>
+                </table>
+            </div>
+        </section>
+    </main>
+
+    <script src="js/form-flow.js"></script>
+    <script src="js/checklist.js"></script>
+</body>
+</html>

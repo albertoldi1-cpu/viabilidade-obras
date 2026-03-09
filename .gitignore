@@ -1,0 +1,9 @@
+node_modules/
+src/data.db
+src/data.db-shm
+src/data.db-wal
+src/uploads/
+src/data.json
+.env
+*.log
+.DS_Store

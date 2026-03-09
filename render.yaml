@@ -1,0 +1,11 @@
+# Deploy no Render.com (https://render.com)
+# Conecte o repositório no Render e use "Blueprint" ou configure manualmente.
+services:
+  - type: web
+    name: viabilidade-obras
+    runtime: node
+    buildCommand: npm install
+    startCommand: npm start
+    envVars:
+      - key: NODE_VERSION
+        value: "20"
