@@ -56,6 +56,17 @@ function loadData() {
         });
 }
 
+function escapeHtml(str) {
+    if (str == null || str === '') return '';
+    const s = String(str);
+    return s
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+}
+
 function buildImageLinks(imagesJson, baseUrl) {
     if (!imagesJson) return [];
     try {
@@ -80,20 +91,20 @@ function renderTable(data) {
     data.forEach((item) => {
         const links = buildImageLinks(item.images, baseUrl);
         const linksHtml = links.length
-            ? links.map((url, i) => `<a href="${url}" target="_blank" rel="noopener">${i + 1}. ${url.split('/').pop()}</a>`).join('<br>')
+            ? links.map((url, i) => `<a href="${escapeHtml(url)}" target="_blank" rel="noopener">${escapeHtml(i + 1 + '. ' + (url.split('/').pop() || ''))}</a>`).join('<br>')
             : '-';
         const row = document.createElement('tr');
         row.innerHTML = `
-            <td>${item.id || '-'}</td>
-            <td>${item.nome_viabilizador || '-'}</td>
-            <td>${item.numero_obra || '-'}</td>
-            <td>${item.data_realizacao || '-'}</td>
-            <td>${item.acesso_local || '-'}</td>
-            <td>${item.tipo_equipes_sugeridas || '-'}</td>
-            <td>${item.quantidade_lm ?? '-'}</td>
-            <td>${item.quantidade_lv ?? '-'}</td>
-            <td>${item.obra_recusa ?? 'N/A'}</td>
-            <td>${item.localizacao || '-'}</td>
+            <td>${escapeHtml(item.id || '-')}</td>
+            <td>${escapeHtml(item.nome_viabilizador || '-')}</td>
+            <td>${escapeHtml(item.numero_obra || '-')}</td>
+            <td>${escapeHtml(item.data_realizacao || '-')}</td>
+            <td>${escapeHtml(item.acesso_local || '-')}</td>
+            <td>${escapeHtml(item.tipo_equipes_sugeridas || '-')}</td>
+            <td>${escapeHtml(item.quantidade_lm ?? '-')}</td>
+            <td>${escapeHtml(item.quantidade_lv ?? '-')}</td>
+            <td>${escapeHtml(item.obra_recusa ?? 'N/A')}</td>
+            <td>${escapeHtml(item.localizacao || '-')}</td>
             <td class="links-cell">${linksHtml}</td>
         `;
         tbody.appendChild(row);

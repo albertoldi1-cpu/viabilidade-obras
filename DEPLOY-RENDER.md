@@ -50,6 +50,9 @@ O Render detecta o `render.yaml` ou permite configurar manualmente:
 | **Build Command** | `npm install` |
 | **Start Command** | `npm start` |
 | **Instance Type** | Free |
+| **Root Directory** | Deixe em branco |
+
+**Importante:** O `package.json` fica na raiz do repositório. Se **Root Directory** estiver preenchido (por exemplo com `src`), o Render vai procurar `package.json` dentro dessa pasta e dar erro *"ENOENT: no such file or directory, open '.../package.json'"*. Deixe **Root Directory** em branco para o build rodar na raiz, onde está o `package.json`.
 
 Não é necessário alterar a porta: o Render define `PORT` automaticamente e o servidor já usa essa variável.
 
@@ -74,6 +77,19 @@ https://viabilidade-obras-XXXX.onrender.com
 ```
 
 Use esse link para compartilhar o formulário com os usuários.
+
+---
+
+## Se o build falhar (status 254 ou outro erro)
+
+1. **"ENOENT: no such file or directory, open '.../src/package.json'"**  
+   O Render está rodando o build dentro da pasta `src`, mas o `package.json` está na **raiz** do projeto. No serviço, em **Settings** (ou na tela de configuração), apague o valor de **Root Directory** e deixe em branco. Depois faça um novo deploy.
+
+2. **Ver o log completo do build:** no Render, na tela do deploy, use o filtro de logs e selecione **"Build"** (ou role para cima no log). A mensagem real do erro aparece ali (por exemplo, falha do `npm install` ou do `better-sqlite3`).
+3. **Node:** o projeto usa Node 18+. No Render, em **Environment**, defina **NODE_VERSION** = `20` se ainda não estiver.
+4. **Build command:** deixe como `npm install`. **Start command:** `npm start`.
+5. **Root Directory:** em branco (repositório na raiz).
+6. Se o erro for do **better-sqlite3** (módulo nativo), o Render costuma compilar com Node 20. Confirme a variável **NODE_VERSION** = `20` e faça um novo deploy (**Manual Deploy** ou push de um commit).
 
 ---
 

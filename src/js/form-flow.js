@@ -164,7 +164,11 @@ document.addEventListener('DOMContentLoaded', () => {
         for (let i = 0; i < files.length; i++) {
             const item = document.createElement('div');
             item.className = 'file-list-item';
-            item.innerHTML = '<span class="file-icon" aria-hidden="true">🖼</span><span class="file-name" title="' + (files[i].name || '') + '">' + (files[i].name || '') + '</span>';
+            item.innerHTML = '<span class="file-icon" aria-hidden="true">🖼</span><span class="file-name"></span>';
+            const nameEl = item.querySelector('.file-name');
+            const fileName = files[i].name || '';
+            nameEl.textContent = fileName;
+            nameEl.setAttribute('title', fileName);
             container.appendChild(item);
         }
     }

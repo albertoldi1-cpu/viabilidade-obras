@@ -7,7 +7,8 @@
 const express = require('express');
 const path = require('path');
 const multer = require('multer');
-const XLSX = require('xlsx');
+const helmet = require('helmet');
+const ExcelJS = require('exceljs');
 const { v4: uuidv4 } = require('uuid');
 
 const db = require('./db');
@@ -17,6 +18,7 @@ const app = express();
 const PORT = process.env.PORT || 3000;
 
 // --- Middleware ---
+app.use(helmet({ contentSecurityPolicy: false }));
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
 
@@ -93,7 +95,7 @@ app.post('/submit', upload.any(), async (req, res) => {
         console.error('Erro ao salvar arquivos:', e);
         return res.status(500).json({
             error: 'Falha ao salvar arquivos.',
-            detail: e.message || String(e),
+            ...(process.env.NODE_ENV !== 'production' && { detail: e.message || String(e) }),
         });
     }
 
@@ -133,7 +135,7 @@ app.post('/submit', upload.any(), async (req, res) => {
         if (err && err.stack) console.error(err.stack);
         res.status(500).json({
             error: 'Falha ao salvar no banco de dados.',
-            detail: detail || 'Erro desconhecido',
+            ...(process.env.NODE_ENV !== 'production' && { detail: detail || 'Erro desconhecido' }),
         });
     }
 });
@@ -172,7 +174,7 @@ app.get('/viabilidades/:id', (req, res) => {
 });
 
 // --- GET /export ---
-app.get('/export', (req, res) => {
+app.get('/export', async (req, res) => {
     const { startDate, endDate, nome, localizacao, acesso, recusa } = req.query;
     try {
         const rows = db.getViabilidades({
@@ -196,32 +198,34 @@ app.get('/export', (req, res) => {
             out.links_imagens = links.length ? links.join('\n') : '';
             return out;
         });
-        const ws = XLSX.utils.json_to_sheet(data);
-        const range = XLSX.utils.decode_range(ws['!ref'] || 'A1');
-        let colLinks = -1;
-        for (let c = range.s.c; c <= range.e.c; c++) {
-            const cell = ws[XLSX.utils.encode_cell({ r: 0, c })];
-            if (cell && cell.v === 'links_imagens') {
-                colLinks = c;
-                cell.v = 'Links para download das imagens';
-                break;
+        const workbook = new ExcelJS.Workbook();
+        const sheet = workbook.addWorksheet('Viabilidades', { headerRow: true });
+        if (data.length === 0) {
+            sheet.addRow(['Nenhum registro encontrado com os filtros aplicados.']);
+        } else {
+            const keys = Object.keys(data[0]);
+            const headerRow = keys.map((k) => (k === 'links_imagens' ? 'Links para download das imagens' : k));
+            sheet.addRow(headerRow);
+            const colLinksIndex = keys.indexOf('links_imagens');
+            for (const row of data) {
+                const rowValues = keys.map((k) => row[k] ?? '');
+                sheet.addRow(rowValues);
             }
-        }
-        for (let r = 1; r <= range.e.r; r++) {
-            if (colLinks >= 0) {
-                const ref = XLSX.utils.encode_cell({ r, c: colLinks });
-                if (ws[ref] && ws[ref].v) {
-                    const firstUrl = String(ws[ref].v).split('\n')[0];
-                    if (firstUrl) ws[ref].l = { Target: firstUrl, Tooltip: 'Baixar imagem' };
+            if (colLinksIndex >= 0) {
+                for (let r = 2; r <= data.length + 1; r++) {
+                    const cell = sheet.getCell(r, colLinksIndex + 1);
+                    const val = cell.value ? String(cell.value) : '';
+                    const firstUrl = val.split('\n')[0].trim();
+                    if (firstUrl) {
+                        cell.value = { text: 'Baixar imagem', hyperlink: firstUrl };
+                    }
                 }
             }
         }
-        const wb = XLSX.utils.book_new();
-        XLSX.utils.book_append_sheet(wb, ws, 'Viabilidades');
-        const buffer = XLSX.write(wb, { type: 'buffer', bookType: 'xlsx' });
+        const buffer = await workbook.xlsx.writeBuffer();
         res.setHeader('Content-Disposition', 'attachment; filename="viabilidades.xlsx"');
         res.setHeader('Content-Type', 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
-        res.send(buffer);
+        res.send(Buffer.from(buffer));
     } catch (err) {
         console.error('Erro ao exportar:', err);
         res.status(500).json({ error: 'Falha ao exportar dados.' });
