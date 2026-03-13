@@ -29,12 +29,12 @@ document.addEventListener('DOMContentLoaded', () => {
     const secondBlockSteps = [
         'step-desligamento', 'step-trecho-desligamento', 'step-equipamento-referencia',
         'step-linha-viva', 'step-referencia-linha-viva', 'step-quantidade-lm', 'step-quantidade-lv',
-        'step-localizacao', 'step-longitude', 'step-latitude', 'step-upload-geral', 'step-submit',
+        'step-localizacao', 'step-longitude', 'step-latitude', 'step-geolocation-btn', 'step-upload-geral', 'step-submit',
     ];
 
     const nomeViabilizador = document.getElementById('nome-viabilizador');
     const viabilizadorError = document.getElementById('viabilizador-error');
-    const viabilizadoresPermitidos = ['Afonso Henrique', 'João Humberto', 'Emersom Samuel'];
+    const viabilizadoresPermitidos = ['Afonso Henrique', 'João Humberto', 'Emersom Samuel', 'José Mendes'];
     const dadosProjetoRede = document.getElementById('dados-projeto-rede');
     const acessoLocal = document.getElementById('acesso-local');
     const desligamentoNecessario = document.getElementById('desligamento-necessario');
@@ -98,10 +98,13 @@ document.addEventListener('DOMContentLoaded', () => {
     // Após selecionar necessidade (acesso Não) → Tipo de Equipes Sugeridas
     document.getElementById('necessidade-acesso')?.addEventListener('change', () => showStep('step-tipo-equipes-sugeridas'));
 
-    // Tipo de Equipes Sugeridas (múltipla escolha) → Desligamento quando pelo menos uma marcada
+    // Tipo de Equipes Sugeridas (múltipla escolha) → Quantidade LM e LV logo em seguida
     function updateTipoEquipesNext() {
         const checked = form.querySelectorAll('.tipo-equipes-check:checked');
-        if (checked.length > 0) showStep('step-desligamento');
+        if (checked.length > 0) {
+            showStep('step-quantidade-lm');
+            showStep('step-quantidade-lv');
+        }
     }
     form.querySelectorAll('.tipo-equipes-check').forEach((cb) => {
         cb.addEventListener('change', updateTipoEquipesNext);
@@ -109,7 +112,18 @@ document.addEventListener('DOMContentLoaded', () => {
 
     // Segundo bloco: revelar próximos steps conforme preenchimento (nunca esconder)
     function revealNextSecondBlock() {
-        if (!stepDesligamento || !desligamentoNecessario?.value) return;
+        const qtdLm = document.getElementById('quantidade-lm')?.value;
+        const qtdLv = document.getElementById('quantidade-lv')?.value;
+        if (qtdLm !== '' && qtdLm !== undefined && qtdLv !== '' && qtdLv !== undefined) {
+            showStep('step-desligamento');
+        }
+        if (!stepDesligamento || !desligamentoNecessario?.value) {
+            if (document.getElementById('latitude')?.value?.trim()) {
+                showStep('step-upload-geral');
+                showStep('step-submit');
+            }
+            return;
+        }
 
         if (desligamentoNecessario.value === 'sim') {
             showStep('step-trecho-desligamento');
@@ -117,33 +131,33 @@ document.addEventListener('DOMContentLoaded', () => {
             const trecho = document.getElementById('trecho-desligamento')?.value?.trim();
             const equip = document.getElementById('equipamento-referencia')?.value?.trim();
             if (trecho && equip) {
-                showStep('step-quantidade-lm');
-                showStep('step-quantidade-lv');
+                showStep('step-localizacao');
+                showStep('step-geolocation-btn');
+                if (!window._deviceLocationUsed) {
+                    showStep('step-longitude');
+                    showStep('step-latitude');
+                }
             }
         } else {
             showStep('step-linha-viva');
             if (atividadeLinhaViva?.value === 'sim') {
                 showStep('step-referencia-linha-viva');
                 if (document.getElementById('referencia-linha-viva')?.value?.trim()) {
-                    showStep('step-quantidade-lm');
-                    showStep('step-quantidade-lv');
+                    showStep('step-localizacao');
+                    showStep('step-geolocation-btn');
+                    if (!window._deviceLocationUsed) {
+                        showStep('step-longitude');
+                        showStep('step-latitude');
+                    }
                 }
             } else if (atividadeLinhaViva?.value === 'nao') {
-                showStep('step-quantidade-lm');
-                showStep('step-quantidade-lv');
+                showStep('step-localizacao');
+                showStep('step-geolocation-btn');
+                if (!window._deviceLocationUsed) {
+                    showStep('step-longitude');
+                    showStep('step-latitude');
+                }
             }
-        }
-
-        const qtdLm = document.getElementById('quantidade-lm')?.value;
-        const qtdLv = document.getElementById('quantidade-lv')?.value;
-        if (qtdLm !== '' && qtdLm !== undefined && qtdLv !== '' && qtdLv !== undefined) {
-            showStep('step-localizacao');
-        }
-        if (document.getElementById('localizacao')?.value?.trim()) {
-            showStep('step-longitude');
-        }
-        if (document.getElementById('longitude')?.value?.trim()) {
-            showStep('step-latitude');
         }
         if (document.getElementById('latitude')?.value?.trim()) {
             showStep('step-upload-geral');
@@ -157,6 +171,51 @@ document.addEventListener('DOMContentLoaded', () => {
         document.getElementById(id)?.addEventListener('change', () => setTimeout(revealNextSecondBlock, 50));
         document.getElementById(id)?.addEventListener('input', () => setTimeout(revealNextSecondBlock, 50));
     });
+
+    // Usar localização do dispositivo (Geolocation API)
+    const btnUsarLocalizacao = document.getElementById('btn-usar-localizacao');
+    const geolocationStatus = document.getElementById('geolocation-status');
+    const inputLongitude = document.getElementById('longitude');
+    const inputLatitude = document.getElementById('latitude');
+    const inputLocalizacao = document.getElementById('localizacao');
+
+    if (btnUsarLocalizacao && inputLongitude && inputLatitude) {
+        btnUsarLocalizacao.addEventListener('click', () => {
+            if (!navigator.geolocation) {
+                if (geolocationStatus) geolocationStatus.textContent = 'Seu navegador não suporta geolocalização.';
+                return;
+            }
+            if (geolocationStatus) geolocationStatus.textContent = 'Obtendo localização...';
+            btnUsarLocalizacao.disabled = true;
+
+            navigator.geolocation.getCurrentPosition(
+                (position) => {
+                    const lon = position.coords.longitude;
+                    const lat = position.coords.latitude;
+                    inputLongitude.value = String(Math.round(lon * 1e6) / 1e6);
+                    inputLatitude.value = String(Math.round(lat * 1e6) / 1e6);
+                    window._deviceLocationUsed = true;
+                    hideStep('step-longitude');
+                    hideStep('step-latitude');
+                    if (geolocationStatus) geolocationStatus.textContent = 'Latitude e longitude preenchidas com a localização do dispositivo.';
+                    if (inputLocalizacao && !inputLocalizacao.value.trim()) {
+                        inputLocalizacao.placeholder = 'Opcional: descreva o endereço (rua, bairro, cidade)';
+                    }
+                    setTimeout(revealNextSecondBlock, 50);
+                    btnUsarLocalizacao.disabled = false;
+                },
+                (err) => {
+                    if (geolocationStatus) {
+                        if (err.code === 1) geolocationStatus.textContent = 'Permissão de localização negada. Você pode preencher manualmente.';
+                        else if (err.code === 2) geolocationStatus.textContent = 'Localização indisponível no momento.';
+                        else geolocationStatus.textContent = 'Não foi possível obter a localização. Tente novamente ou preencha manualmente.';
+                    }
+                    btnUsarLocalizacao.disabled = false;
+                },
+                { enableHighAccuracy: true, timeout: 15000, maximumAge: 60000 }
+            );
+        });
+    }
 
     // Exibir lista de arquivos: só ícone pequeno + nome (sem exibir a imagem)
     function renderFileList(container, files) {

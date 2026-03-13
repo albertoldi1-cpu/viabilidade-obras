@@ -39,6 +39,7 @@
                         <option value="Afonso Henrique">Afonso Henrique</option>
                         <option value="João Humberto">João Humberto</option>
                         <option value="Emersom Samuel">Emersom Samuel</option>
+                        <option value="José Mendes">José Mendes</option>
                     </select>
                     <div id="viabilizador-error" class="error-message" style="display: none;">Selecione um viabilizador válido da lista.</div>
                 </div>
@@ -58,7 +59,14 @@
                 <!-- 4º: Localidade -->
                 <div id="step-localidade" class="form-group form-step" style="display:none;">
                     <label for="localidade">Localidade</label>
-                    <input type="text" id="localidade" name="localidade" placeholder="Cidade da obra" required>
+                    <select id="localidade" name="localidade" required>
+                        <option value="" disabled selected>Selecione a cidade...</option>
+                        <option value="Campo Grande">Campo Grande</option>
+                        <option value="Corguinho">Corguinho</option>
+                        <option value="Sidrolândia">Sidrolândia</option>
+                        <option value="Rochedo">Rochedo</option>
+                        <option value="Ribas do Rio Pardo">Ribas do Rio Pardo</option>
+                    </select>
                 </div>
 
                 <!-- 5º: Tipo de obra -->
@@ -137,6 +145,16 @@
                     </div>
                 </div>
 
+                <!-- Quantidade de Equipes LM e LV (logo após Tipo de Equipes Sugeridas) -->
+                <div id="step-quantidade-lm" class="form-group" style="display:none;">
+                    <label for="quantidade-lm">Quantidade de Equipes LM</label>
+                    <input type="number" id="quantidade-lm" name="quantidade-lm" min="0" value="0">
+                </div>
+                <div id="step-quantidade-lv" class="form-group" style="display:none;">
+                    <label for="quantidade-lv">Quantidade de Equipes LV</label>
+                    <input type="number" id="quantidade-lv" name="quantidade-lv" min="0" value="0">
+                </div>
+
                 <!-- Haverá necessidade de Desligamento? -->
                 <div id="step-desligamento" class="form-group" style="display:none;">
                     <label for="desligamento-necessario">Haverá necessidade de Desligamento?</label>
@@ -173,30 +191,24 @@
                     <input type="text" id="referencia-linha-viva" name="referencia-linha-viva" placeholder="Texto ou número">
                 </div>
 
-                <!-- STEP 5: Quantidade de Equipes LM -->
-                <div id="step-quantidade-lm" class="form-group" style="display:none;">
-                    <label for="quantidade-lm">Quantidade de Equipes LM</label>
-                    <input type="number" id="quantidade-lm" name="quantidade-lm" min="0" value="0">
-                </div>
-
-                <!-- STEP 6: Quantidade de Equipes LV -->
-                <div id="step-quantidade-lv" class="form-group" style="display:none;">
-                    <label for="quantidade-lv">Quantidade de Equipes LV</label>
-                    <input type="number" id="quantidade-lv" name="quantidade-lv" min="0" value="0">
-                </div>
-
-                <!-- Final fields: Localização, Coordenadas -->
+                <!-- Final fields: Localização, depois botão do dispositivo, depois lat/long manual -->
                 <div id="step-localizacao" class="form-group" style="display:none;">
                     <label for="localizacao">Localização</label>
                     <input type="text" id="localizacao" name="localizacao" placeholder="Rua, bairro, cidade">
                 </div>
+                <div id="step-geolocation-btn" class="form-group coordinates" style="display:none;">
+                    <button type="button" id="btn-usar-localizacao" class="btn-geolocation" aria-label="Preencher latitude e longitude com a localização do dispositivo">
+                        📍 Usar localização do dispositivo
+                    </button>
+                    <span id="geolocation-status" class="geolocation-status" aria-live="polite"></span>
+                </div>
                 <div id="step-longitude" class="form-group coordinates" style="display:none;">
                     <label for="longitude">Longitude</label>
-                    <input type="number" id="longitude" name="longitude" step="any">
+                    <input type="number" id="longitude" name="longitude" step="any" placeholder="Ou preencha manualmente">
                 </div>
                 <div id="step-latitude" class="form-group coordinates" style="display:none;">
                     <label for="latitude">Latitude</label>
-                    <input type="number" id="latitude" name="latitude" step="any">
+                    <input type="number" id="latitude" name="latitude" step="any" placeholder="Ou preencha manualmente">
                 </div>
 
                 <!-- Upload de imagens (após Latitude) -->

@@ -307,6 +307,39 @@ input[type="radio"] {
     width: 100%;
 }
 
+/* Botão usar localização do dispositivo */
+.btn-geolocation {
+    font-family: inherit;
+    font-weight: 500;
+    font-size: 0.95rem;
+    padding: 12px 20px;
+    min-height: 44px;
+    border: 2px solid var(--engelmig-blue-light);
+    border-radius: var(--radius-sm);
+    background: var(--engelmig-off-white);
+    color: var(--engelmig-blue);
+    cursor: pointer;
+    transition: background var(--transition), border-color var(--transition), color var(--transition);
+    touch-action: manipulation;
+}
+
+.btn-geolocation:hover {
+    background: rgba(0, 119, 182, 0.08);
+    border-color: var(--engelmig-blue);
+}
+
+.btn-geolocation:disabled {
+    opacity: 0.7;
+    cursor: not-allowed;
+}
+
+.geolocation-status {
+    display: block;
+    margin-top: 8px;
+    font-size: 0.85rem;
+    color: var(--engelmig-text-muted);
+}
+
 /* Step actions (Próximo) */
 .step-actions {
     margin-top: 20px;

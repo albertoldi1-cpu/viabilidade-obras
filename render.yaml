@@ -4,7 +4,7 @@ services:
   - type: web
     name: viabilidade-obras
     runtime: node
-    buildCommand: npm install
+    buildCommand: npm install && npm rebuild
     startCommand: npm start
     envVars:
       - key: NODE_VERSION

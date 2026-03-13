@@ -47,7 +47,7 @@ O Render detecta o `render.yaml` ou permite configurar manualmente:
 | **Name** | `viabilidade-obras` (ou outro nome) |
 | **Region** | Oregon (US West) ou São Paulo (se disponível) |
 | **Runtime** | Node |
-| **Build Command** | `npm install` |
+| **Build Command** | `npm install && npm rebuild` (cuidado: é **n**pm, não "pm") |
 | **Start Command** | `npm start` |
 | **Instance Type** | Free |
 | **Root Directory** | Deixe em branco |
@@ -86,10 +86,11 @@ Use esse link para compartilhar o formulário com os usuários.
    O Render está rodando o build dentro da pasta `src`, mas o `package.json` está na **raiz** do projeto. No serviço, em **Settings** (ou na tela de configuração), apague o valor de **Root Directory** e deixe em branco. Depois faça um novo deploy.
 
 2. **Ver o log completo do build:** no Render, na tela do deploy, use o filtro de logs e selecione **"Build"** (ou role para cima no log). A mensagem real do erro aparece ali (por exemplo, falha do `npm install` ou do `better-sqlite3`).
-3. **Node:** o projeto usa Node 18+. No Render, em **Environment**, defina **NODE_VERSION** = `20` se ainda não estiver.
-4. **Build command:** deixe como `npm install`. **Start command:** `npm start`.
+3. **Node:** o projeto usa Node 20. No Render, em **Environment**, defina **NODE_VERSION** = `20`.
+4. **Build command:** `npm install && npm rebuild`. **Start command:** `npm start`.
 5. **Root Directory:** em branco (repositório na raiz).
-6. Se o erro for do **better-sqlite3** (módulo nativo), o Render costuma compilar com Node 20. Confirme a variável **NODE_VERSION** = `20` e faça um novo deploy (**Manual Deploy** ou push de um commit).
+6. **"The module 'better_sqlite3.node' was compiled against a different Node.js version" (NODE_MODULE_VERSION 127 vs 141):**  
+   O build e a execução estão usando versões diferentes do Node. **Solução:** em **Environment**, defina **NODE_VERSION** = `20`. Em **Build Command**, use `npm install && npm rebuild`. No painel do Render, faça **Clear build cache & deploy** (ou **Manual Deploy** → **Clear build cache and deploy**) para forçar um build limpo. Assim o `better-sqlite3` será compilado para o Node 20 usado em build e run.
 
 ---
 
