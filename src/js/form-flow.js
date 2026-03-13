@@ -29,7 +29,7 @@ document.addEventListener('DOMContentLoaded', () => {
     const secondBlockSteps = [
         'step-desligamento', 'step-trecho-desligamento', 'step-equipamento-referencia',
         'step-linha-viva', 'step-referencia-linha-viva', 'step-quantidade-lm', 'step-quantidade-lv',
-        'step-localizacao', 'step-longitude', 'step-latitude', 'step-geolocation-btn', 'step-upload-geral', 'step-submit',
+        'step-geolocation-btn', 'step-upload-geral', 'step-submit',
     ];
 
     const nomeViabilizador = document.getElementById('nome-viabilizador');
@@ -131,32 +131,17 @@ document.addEventListener('DOMContentLoaded', () => {
             const trecho = document.getElementById('trecho-desligamento')?.value?.trim();
             const equip = document.getElementById('equipamento-referencia')?.value?.trim();
             if (trecho && equip) {
-                showStep('step-localizacao');
                 showStep('step-geolocation-btn');
-                if (!window._deviceLocationUsed) {
-                    showStep('step-longitude');
-                    showStep('step-latitude');
-                }
             }
         } else {
             showStep('step-linha-viva');
             if (atividadeLinhaViva?.value === 'sim') {
                 showStep('step-referencia-linha-viva');
                 if (document.getElementById('referencia-linha-viva')?.value?.trim()) {
-                    showStep('step-localizacao');
                     showStep('step-geolocation-btn');
-                    if (!window._deviceLocationUsed) {
-                        showStep('step-longitude');
-                        showStep('step-latitude');
-                    }
                 }
             } else if (atividadeLinhaViva?.value === 'nao') {
-                showStep('step-localizacao');
                 showStep('step-geolocation-btn');
-                if (!window._deviceLocationUsed) {
-                    showStep('step-longitude');
-                    showStep('step-latitude');
-                }
             }
         }
         if (document.getElementById('latitude')?.value?.trim()) {
@@ -167,7 +152,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
     desligamentoNecessario?.addEventListener('change', () => setTimeout(revealNextSecondBlock, 50));
     atividadeLinhaViva?.addEventListener('change', () => setTimeout(revealNextSecondBlock, 50));
-    ['trecho-desligamento', 'equipamento-referencia', 'referencia-linha-viva', 'quantidade-lm', 'quantidade-lv', 'localizacao', 'longitude', 'latitude'].forEach((id) => {
+    ['trecho-desligamento', 'equipamento-referencia', 'referencia-linha-viva', 'quantidade-lm', 'quantidade-lv'].forEach((id) => {
         document.getElementById(id)?.addEventListener('change', () => setTimeout(revealNextSecondBlock, 50));
         document.getElementById(id)?.addEventListener('input', () => setTimeout(revealNextSecondBlock, 50));
     });
@@ -194,21 +179,16 @@ document.addEventListener('DOMContentLoaded', () => {
                     const lat = position.coords.latitude;
                     inputLongitude.value = String(Math.round(lon * 1e6) / 1e6);
                     inputLatitude.value = String(Math.round(lat * 1e6) / 1e6);
-                    window._deviceLocationUsed = true;
-                    hideStep('step-longitude');
-                    hideStep('step-latitude');
-                    if (geolocationStatus) geolocationStatus.textContent = 'Latitude e longitude preenchidas com a localização do dispositivo.';
-                    if (inputLocalizacao && !inputLocalizacao.value.trim()) {
-                        inputLocalizacao.placeholder = 'Opcional: descreva o endereço (rua, bairro, cidade)';
-                    }
+                    if (inputLocalizacao) inputLocalizacao.value = 'Dispositivo';
+                    if (geolocationStatus) geolocationStatus.textContent = 'Localização registrada com sucesso.';
                     setTimeout(revealNextSecondBlock, 50);
                     btnUsarLocalizacao.disabled = false;
                 },
                 (err) => {
                     if (geolocationStatus) {
-                        if (err.code === 1) geolocationStatus.textContent = 'Permissão de localização negada. Você pode preencher manualmente.';
+                        if (err.code === 1) geolocationStatus.textContent = 'Permissão de localização negada.';
                         else if (err.code === 2) geolocationStatus.textContent = 'Localização indisponível no momento.';
-                        else geolocationStatus.textContent = 'Não foi possível obter a localização. Tente novamente ou preencha manualmente.';
+                        else geolocationStatus.textContent = 'Não foi possível obter a localização. Tente novamente.';
                     }
                     btnUsarLocalizacao.disabled = false;
                 },
@@ -237,8 +217,8 @@ document.addEventListener('DOMContentLoaded', () => {
     if (uploadAcessoInput && previewAcessoContainer) {
         uploadAcessoInput.addEventListener('change', () => {
             const files = uploadAcessoInput.files;
-            if (files.length > 5) {
-                alert('Escolha no máximo 5 imagens.');
+            if (files.length > 10) {
+                alert('Escolha no máximo 10 imagens.');
                 uploadAcessoInput.value = '';
                 previewAcessoContainer.innerHTML = '';
                 return;
@@ -252,8 +232,8 @@ document.addEventListener('DOMContentLoaded', () => {
     if (uploadGeralInput && previewGeralContainer) {
         uploadGeralInput.addEventListener('change', () => {
             const files = uploadGeralInput.files;
-            if (files.length > 5) {
-                alert('Escolha no máximo 5 imagens.');
+            if (files.length > 10) {
+                alert('Escolha no máximo 10 imagens.');
                 uploadGeralInput.value = '';
                 previewGeralContainer.innerHTML = '';
                 return;

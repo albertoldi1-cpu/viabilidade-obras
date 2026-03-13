@@ -50,7 +50,7 @@ const multerStorage = isS3
 
 const upload = multer({
     storage: multerStorage,
-    limits: { fileSize: 5 * 1024 * 1024, files: 10 },
+    limits: { fileSize: 10 * 1024 * 1024, files: 20 },
     fileFilter: (req, file, cb) => {
         const allowed = /\.(jpe?g|png|gif|webp)$/i.test(file.originalname || '');
         if (allowed) cb(null, true);
@@ -245,10 +245,10 @@ app.get('/upload/:filename', (req, res) => {
 app.use((err, req, res, next) => {
     if (err instanceof multer.MulterError) {
         if (err.code === 'LIMIT_FILE_SIZE') {
-            return res.status(400).json({ error: 'Arquivo muito grande. Máximo 5 MB por imagem.' });
+            return res.status(400).json({ error: 'Arquivo muito grande. Máximo 10 MB por imagem.' });
         }
         if (err.code === 'LIMIT_FILE_COUNT') {
-            return res.status(400).json({ error: 'Máximo de 10 imagens por envio.' });
+            return res.status(400).json({ error: 'Máximo de 20 imagens por envio (10 por grupo).' });
         }
     }
     if (err.message && err.message.includes('Apenas imagens')) {

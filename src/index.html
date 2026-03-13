@@ -107,7 +107,7 @@
 
                 <!-- Se acesso = Sim: upload de imagem -->
                 <div id="step-upload-acesso" class="form-group form-step upload-group" style="display:none;">
-                    <label for="upload-imagens-acesso">Envie imagens do acesso à obra (máx. 5)</label>
+                    <label for="upload-imagens-acesso">Envie imagens do acesso à obra (máx. 10, até 10 MB cada)</label>
                     <input type="file" id="upload-imagens-acesso" name="upload-imagens-acesso" multiple accept="image/*">
                     <div id="preview-container-acesso" class="file-list-preview"></div>
                 </div>
@@ -191,29 +191,22 @@
                     <input type="text" id="referencia-linha-viva" name="referencia-linha-viva" placeholder="Texto ou número">
                 </div>
 
-                <!-- Final fields: Localização, depois botão do dispositivo, depois lat/long manual -->
-                <div id="step-localizacao" class="form-group" style="display:none;">
-                    <label for="localizacao">Localização</label>
-                    <input type="text" id="localizacao" name="localizacao" placeholder="Rua, bairro, cidade">
-                </div>
+                <!-- Localização somente pelo dispositivo (latitude/longitude em campos ocultos) -->
                 <div id="step-geolocation-btn" class="form-group coordinates" style="display:none;">
-                    <button type="button" id="btn-usar-localizacao" class="btn-geolocation" aria-label="Preencher latitude e longitude com a localização do dispositivo">
+                    <label class="label-with-icon">Localização</label>
+                    <p class="field-hint" style="margin-top: 0;">Use o botão abaixo para registrar a localização do dispositivo (computador, celular ou tablet) no momento do cadastro.</p>
+                    <button type="button" id="btn-usar-localizacao" class="btn-geolocation" aria-label="Obter localização do dispositivo">
                         📍 Usar localização do dispositivo
                     </button>
                     <span id="geolocation-status" class="geolocation-status" aria-live="polite"></span>
-                </div>
-                <div id="step-longitude" class="form-group coordinates" style="display:none;">
-                    <label for="longitude">Longitude</label>
-                    <input type="number" id="longitude" name="longitude" step="any" placeholder="Ou preencha manualmente">
-                </div>
-                <div id="step-latitude" class="form-group coordinates" style="display:none;">
-                    <label for="latitude">Latitude</label>
-                    <input type="number" id="latitude" name="latitude" step="any" placeholder="Ou preencha manualmente">
+                    <input type="hidden" id="localizacao" name="localizacao">
+                    <input type="hidden" id="longitude" name="longitude">
+                    <input type="hidden" id="latitude" name="latitude">
                 </div>
 
                 <!-- Upload de imagens (após Latitude) -->
                 <div id="step-upload-geral" class="form-group form-step upload-group" style="display:none;">
-                    <label for="upload-imagens-geral">Envie imagens (máx. 5)</label>
+                    <label for="upload-imagens-geral">Envie imagens (máx. 10, até 10 MB cada)</label>
                     <input type="file" id="upload-imagens-geral" name="upload-imagens-geral" multiple accept="image/*">
                     <div id="preview-container-geral" class="file-list-preview"></div>
                 </div>
